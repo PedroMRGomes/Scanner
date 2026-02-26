@@ -19,7 +19,7 @@ func main() {
 
 	t := time.Now()
 
-	err = database.SaveScan(db, ctx, "13.10.10.10", 8080, t, true)
+	err = database.SaveScan(db, ctx, "13.13.13.10", 8080, t, false)
 	if err != nil {
 		panic(err)
 	}
