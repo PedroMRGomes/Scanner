@@ -11,22 +11,23 @@ import (
 	"github.com/uptrace/bun/driver/pgdriver"
 )
 
-type ip_scanned struct {
+type Ip_scanned struct {
 	bun.BaseModel `bun:"table:ip_scanned"`
 
-	IP			string		`bun:",type:varchar(16),notnull,pk"`
-	Port 		int64		`bun:",type:int,notnull,pk"`
-	Scanned_at 	time.Time	`bun:",type:timestamp(0),notnull"`
+	Id 			int64 	 	`bun:",type:serial,notnull,pk,autoincrement"`
+	Ip			string		`bun:",type:varchar(15),notnull"`
+	Port 		string		`bun:",type:text,notnull"`
+	Protocol 	string		`bun:",type:text,notnull"`
 	Errors 		bool 		`bun:",type:boolean,notnull"`
-	Payload 	[]byte		`bun:",type:bytea,notnull"`
+	Payload 	[]byte		`bun:",type:bytea"`
+	Scanned_at 	time.Time	`bun:",type:timestamp(0),notnull"` 	
 }
-
 
 
 /* 	Recebe uma connection string com dados da BD
 
 	Exemplo:
-	postgres://*USERNAME*:*DATABASE_PASSWORD*@localhost:5432/*DATABASE_NAME*?sslmode=disable
+	postgres://*USERNAME*:*DATABASE_PASSWORD*@*HOST*:PORT/*DATABASE_NAME*?sslmode=disable
 */
 func ConnectToDB(connString string) (*bun.DB, error) {
 
@@ -46,23 +47,24 @@ func ConnectToDB(connString string) (*bun.DB, error) {
 	return db, nil
 }
 
-/*	 Recebe a db, o context, IP, a porta e o timestamp do scan, 
+/*	 Recebe a db, o context, IP, a porta, protocolo e o timestamp do scan, 
 para além destes recebe também um booleano que 
 indica se este IP está a servir algo nesta porta(true) ou não(false)
 
 	Exemplo: 
-	saveScan(db, ctx, 10.10.10.10, 8080, time.Now(), 1)
+	saveScan(db, ctx, "10.10.10.10", "8080", "HTTP", time.Now(), 1)
 
 */
-func SaveScan(database *bun.DB, ctx context.Context, ip_scan string, port_scan int64, instant time.Time, serving bool) error {
+func SaveScan(database *bun.DB, ctx context.Context, ip_scan string, port_scan string, proto string, instant time.Time, serving bool) error {
 
 	if serving == true {
-		scan := &ip_scanned{
-			IP: ip_scan, 
+		scan := &Ip_scanned{
+			Ip: ip_scan, 
 			Port: port_scan,
-			Scanned_at: instant,
-			Errors: !serving, 
-			Payload: append(make([]byte, 1), 0x43), //Error é sempre inverso ao serving 
+			Protocol: proto,
+			Errors: !serving, //Error é sempre inverso ao serving
+			Payload: append(make([]byte, 1), 0x43), 
+			Scanned_at: instant,  
 			} 
 
 		_, err := database.NewInsert().Model(scan).Exec(ctx)
@@ -72,12 +74,13 @@ func SaveScan(database *bun.DB, ctx context.Context, ip_scan string, port_scan i
 		}
 
 	} else {
-		scan := &ip_scanned{
-			IP: ip_scan, 
-			Port: port_scan, 
-			Scanned_at: instant, 
-			Errors: !serving, 
-			Payload: nil,
+		scan := &Ip_scanned{
+			Ip: ip_scan, 
+			Port: port_scan,
+			Protocol: proto,
+			Errors: !serving, //Error é sempre inverso ao serving
+			Payload: nil, 
+			Scanned_at: instant,  
 			} 
 
 		_, err := database.NewInsert().Model(scan).Exec(ctx)
@@ -90,3 +93,16 @@ func SaveScan(database *bun.DB, ctx context.Context, ip_scan string, port_scan i
 	return nil 
 	
 }	
+
+func GetScanByIp(database *bun.DB, ctx context.Context, wantedIp string) ([]Ip_scanned, error) {
+	var scans []Ip_scanned
+
+	err := database.NewSelect().Model(&scans).Where("ip = ?", wantedIp).Scan(ctx)
+
+	if err != nil {
+		return nil, fmt.Errorf("Error while trying to get scans from desired IP")
+	}
+
+	return scans, nil
+
+}
