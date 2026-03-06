@@ -182,9 +182,7 @@ func expandCIDR(cidr string) ([]string, error) {
 
 	var ips []string
 	for ip := ip.Mask(ipNet.Mask); ipNet.Contains(ip); incIP(ip) {
-		ipCopy := make(net.IP, len(ip))
-		copy(ipCopy, ip)
-		ips = append(ips, ipCopy.String())
+		ips = append(ips, ip.String())
 	}
 	return ips, nil
 }
