@@ -11,7 +11,14 @@ import (
 	"github.com/uptrace/bun/driver/pgdriver"
 )
 
-type Ip_scanned struct {
+type ScanJSON struct {
+	Ip         string    `json:"Ip"`
+	Port       string    `json:"Port"`
+	Protocol   string    `json:"Protocol"`
+	Scanned_at time.Time `json:"Scanned_at"`
+}
+
+type ip_scanned struct {
 	bun.BaseModel `bun:"table:ip_scanned"`
 
 	Id         int64     `bun:",type:serial,notnull,pk,autoincrement"`
@@ -24,10 +31,10 @@ type Ip_scanned struct {
 }
 
 /*
-	 	Recebe uma connection string com dados da BD
+	Recebe uma connection string com dados da BD
 
-		Exemplo:
-		postgres://*USERNAME*:*DATABASE_PASSWORD*@*HOST*:PORT/*DATABASE_NAME*?sslmode=disable
+	Exemplo:
+	postgres://*USERNAME*:*DATABASE_PASSWORD*@*HOST*:PORT/*DATABASE_NAME*?sslmode=disable
 */
 func ConnectToDB(connString string) (*bun.DB, error) {
 
@@ -48,24 +55,67 @@ func ConnectToDB(connString string) (*bun.DB, error) {
 }
 
 /*
-	Recebe a db, o context, IP, a porta, protocolo e o timestamp do scan,
-
-para além destes recebe também um booleano que
+	Recebe a db, o context, um Scan a guardar (struct), 
+para além destes recebe também um booleano que 
 indica se este IP está a servir algo nesta porta(true) ou não(false)
 
 	Exemplo:
-	saveScan(db, ctx, "10.10.10.10", "8080", "HTTP", time.Now(), 1)
+	saveScan(db, ctx, sc, true)
 */
-func SaveScan(database *bun.DB, ctx context.Context, ip_scan string, port_scan string, proto string, instant time.Time, serving bool) error {
+func SaveScan(db *bun.DB, ctx context.Context, sc ScanJSON, serving bool) error {
+
+	err := saveIpScanned(db, ctx, sc, serving)
+
+	if err != nil {
+		return fmt.Errorf("Error while tring to save scan instance on Database.")
+	}
+
+	return nil
+}
+
+/*
+	Obtem uma slice com todos os Scans com o wanted IP
+
+	Exemplo:
+	GetScanByIp(db, ctx, "13.13.13.10")
+*/
+func GetScanByIp(database *bun.DB, ctx context.Context, wantedIp string) ([]ScanJSON, error) {
+
+	var scans []ScanJSON
+	var scansTemp []ip_scanned
+
+	err := database.NewSelect().Model(&scansTemp).Where("ip = ?", wantedIp).Scan(ctx)
+
+	if err != nil {
+		return nil, fmt.Errorf("Error while trying to get scans from desired IP")
+	}
+
+	for i := range scansTemp {
+		scans = append(scans, ScanJSON{
+			Ip:         scansTemp[i].Ip,
+			Port:       scansTemp[i].Port,
+			Protocol:   scansTemp[i].Protocol,
+			Scanned_at: scansTemp[i].Scanned_at,
+		})
+	}
+
+	return scans, nil
+}
+
+/*
+	Comunicação com a DB é feita nesta função,
+sem acesso direto do scanner (função "privada")
+*/
+func saveIpScanned(database *bun.DB, ctx context.Context, sc ScanJSON, serving bool) error {
 
 	if serving == true {
-		scan := &Ip_scanned{
-			Ip:         ip_scan,
-			Port:       port_scan,
-			Protocol:   proto,
+		scan := &ip_scanned{
+			Ip:         sc.Ip,
+			Port:       sc.Port,
+			Protocol:   sc.Protocol,
 			Errors:     !serving, //Error é sempre inverso ao serving
 			Payload:    append(make([]byte, 1), 0x43),
-			Scanned_at: instant,
+			Scanned_at: sc.Scanned_at,
 		}
 
 		_, err := database.NewInsert().Model(scan).Exec(ctx)
@@ -73,15 +123,14 @@ func SaveScan(database *bun.DB, ctx context.Context, ip_scan string, port_scan s
 		if err != nil {
 			return fmt.Errorf("Error while tring to save scan instance on Database.")
 		}
-
 	} else {
-		scan := &Ip_scanned{
-			Ip:         ip_scan,
-			Port:       port_scan,
-			Protocol:   proto,
+		scan := &ip_scanned{
+			Ip:         sc.Ip,
+			Port:       sc.Port,
+			Protocol:   sc.Protocol,
 			Errors:     !serving, //Error é sempre inverso ao serving
 			Payload:    nil,
-			Scanned_at: instant,
+			Scanned_at: sc.Scanned_at,
 		}
 
 		_, err := database.NewInsert().Model(scan).Exec(ctx)
@@ -92,16 +141,4 @@ func SaveScan(database *bun.DB, ctx context.Context, ip_scan string, port_scan s
 	}
 
 	return nil
-}
-
-func GetScanByIp(database *bun.DB, ctx context.Context, wantedIp string) ([]Ip_scanned, error) {
-	var scans []Ip_scanned
-
-	err := database.NewSelect().Model(&scans).Where("ip = ?", wantedIp).Scan(ctx)
-
-	if err != nil {
-		return nil, fmt.Errorf("Error while trying to get scans from desired IP")
-	}
-
-	return scans, nil
 }
