@@ -1,7 +1,7 @@
 package main
 
 import (
-	"honeyshare-scanner"
+	"scanner"
 )
 
 func main() {

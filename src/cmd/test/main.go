@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"honeyshare-scanner"
+	"scanner"
 )
 
 func main() {
