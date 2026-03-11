@@ -1,5 +1,5 @@
 package scanner
-
+	
 import (
 	"context"
 	"database/sql"
