@@ -1,7 +1,7 @@
 package main
 
 import (
-	"scannerDatabase"
+	"scanner"
 )
 
 func main() {
@@ -10,5 +10,5 @@ func main() {
 	portSet := []string{"443"} // HTTPS
 	protocol := "HTTPS"        // "HTTP" ou "HTTPS"
 
-	database.Scan(ipRange, portSet, protocol)
+	scanner.Scan(ipRange, portSet, protocol)
 }
