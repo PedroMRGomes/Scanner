@@ -18,7 +18,6 @@ type ScanResult struct {
 	ScannedAt string `json:"scannedAt"`
 }
 
-
 // scan(IPRange, PortSet, Protocol): percorre o range e chama scanTarget
 func Scan(ipRange string, portSet []string, protocol string) {
 	ips, err := expandCIDR(ipRange)
