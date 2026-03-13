@@ -63,7 +63,7 @@ indica se este IP está a servir algo nesta porta(true) ou não(false)
 	Exemplo:
 	saveScan(db, ctx, sc, true)
 */
-func SaveScan(db bun.IDB, ctx context.Context, sc ScanJSON, serving bool) error {
+func SaveScan(db *bun.DB, ctx context.Context, sc ScanJSON, serving bool) error {
 
 	err := saveIpScanned(db, ctx, sc, serving)
 
@@ -108,7 +108,7 @@ func GetScanByIp(database *bun.DB, ctx context.Context, wantedIp string) ([]Scan
 
 sem acesso direto do scanner (função "privada")
 */
-func saveIpScanned(database bun.IDB, ctx context.Context, sc ScanJSON, serving bool) error {
+func saveIpScanned(database *bun.DB, ctx context.Context, sc ScanJSON, serving bool) error {
 
 	if serving == true {
 		scan := &IpScanned{
