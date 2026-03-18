@@ -18,6 +18,21 @@ type ScanResult struct {
 	ScannedAt string `json:"scannedAt"`
 }
 
+type NetOperations struct {
+	connectTimeout time.Time
+}
+
+func NewNetOperations() *NetOperations {
+	return &netOperations{
+		connectTimeout: 700 * time.Millisecond,
+	}
+}
+
+func (n *NetOperations) DialTimeout(protocol, address string) (*net.Connection, error) {
+	conn, err := net.DialTimeout(protocol, address, n.connectTimeout)
+	return conn, err
+}
+
 // scan(IPRange, PortSet, Protocol): percorre o range e chama scanTarget
 func Scan(ipRange string, portSet []string, protocol string) {
 	ips, err := expandCIDR(ipRange)
@@ -70,7 +85,7 @@ func scanTarget(ip string, port string, protocol string) {
 	fmt.Println(string(jsonData))
 }
 
-func handleHTTP(ip string, port string) (string, bool) {
+func handleHTTP(net *netOperations, ip string, port string) (string, bool) {
 	address := ip + ":" + port
 	connectTimeout := 700 * time.Millisecond
 	readTimeout := 1500 * time.Millisecond
