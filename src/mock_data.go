@@ -1,0 +1,70 @@
+package scanner
+
+import (
+	"fmt"
+	"math/rand"
+	"time"
+)
+
+//Pedir ajuda no *ScanJSON
+func genMockScanJSON() *ScanJSON {
+
+	scan := &ScanJSON {
+		IP: makeMockIP(),
+		PORT: makeMockPort(),
+		PROTOCOL: chooseRandomProtocol(),
+		SCANNED_AT: time.Now().UTC().Round(time.Second),
+	}
+
+	return scan
+}
+
+/*
+ESta função devolve um mock IP gerando octetos de 0 a 255
+rand.Intn é exclusivo 
+*/
+func makeMockIP() string {
+
+	firstOctet := rand.Intn(256)
+	secondOctet := rand.Intn(256)
+	thirdOctet := rand.Intn(256)
+	fourthOctet := rand.Intn(256)
+
+	return fmt.Sprintf("%d.%d.%d.%d", firstOctet, secondOctet, thirdOctet, fourthOctet)
+}
+
+/*
+Esta função devolve uma mock Port, gerando um numero aleatorio para a mesma entre 0 e 65535
+rand.Intn é exclusivo
+*/
+func makeMockPort() string {
+	
+	port := rand.Intn(65536)
+
+	for port == 0 {
+		port = rand.Intn(65536)
+	}
+
+	return fmt.Sprintf("%d", port)
+}
+
+/*
+Esta função devolve um protocolo que é HTTP ou HTTPS
+proveniente de uma escolha aleatória
+*/
+func chooseRandomProtocol() string {
+
+	var protocol string
+	randomNum := rand.Intn(2) 
+
+	switch randomNum {
+	
+	case 0:
+		protocol = "HTTP"
+		
+	case 1:
+		protocol = "HTTPS"
+	}
+	
+	return protocol
+}

@@ -4,7 +4,6 @@ import (
 	"context"
 	"database/sql"
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/suite"
 	"github.com/uptrace/bun"
@@ -38,8 +37,8 @@ Neste método todos os parametros dos testes sao inicializados
 func (ds *DatabaseSuite) SetupTest() {
 
 	ds.ctx = context.Background()
-	ds.scan1 = ScanJSON{IP: "1.1.1.1", PORT: "1", PROTOCOL: "MOCK", SCANNED_AT: time.Now().UTC().Round(time.Second)}
-	ds.scan2 = ScanJSON{IP: "2.2.2.2", PORT: "2", PROTOCOL: "MOCK", SCANNED_AT: time.Now().UTC().Round(time.Second)}
+	ds.scan1 = *genMockScanJSON()
+	ds.scan2 = *genMockScanJSON()
 
 	tx, err := ds.db.BeginTx(ds.ctx, &sql.TxOptions{})
 	ds.Require().NoError(err)
