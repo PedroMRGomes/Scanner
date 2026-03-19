@@ -18,7 +18,7 @@ type ScanJSON struct {
 	Scanned_at time.Time `json:"Scanned_at"`
 }
 
-type IpScanned struct {
+type ipScanned struct {
 	bun.BaseModel `bun:"table:ip_scanned"`
 
 	Id         int64     `bun:",type:serial,notnull,pk,autoincrement"`
@@ -55,15 +55,14 @@ func ConnectToDB(connString string) (*bun.DB, error) {
 }
 
 /*
-	Recebe a db, o context, um Scan a guardar (struct),
-
+Recebe a db, o context, um Scan a guardar (struct),
 para além destes recebe também um booleano que
 indica se este IP está a servir algo nesta porta(true) ou não(false)
 
-	Exemplo:
-	saveScan(db, ctx, sc, true)
+Exemplo:
+saveScan(db, ctx, sc, true)
 */
-func SaveScan(db *bun.DB, ctx context.Context, sc ScanJSON, serving bool) error {
+func SaveScan(db bun.IDB, ctx context.Context, sc ScanJSON, serving bool) error {
 
 	err := saveIpScanned(db, ctx, sc, serving)
 
@@ -83,7 +82,7 @@ GetScanByIp(db, ctx, "13.13.13.10")
 func GetScanByIp(database *bun.DB, ctx context.Context, wantedIp string) ([]ScanJSON, error) {
 
 	var scans []ScanJSON
-	var scansTemp []IpScanned
+	var scansTemp []ipScanned
 
 	err := database.NewSelect().Model(&scansTemp).Where("ip = ?", wantedIp).Scan(ctx)
 
@@ -104,14 +103,13 @@ func GetScanByIp(database *bun.DB, ctx context.Context, wantedIp string) ([]Scan
 }
 
 /*
-	Comunicação com a DB é feita nesta função,
-
+Comunicação com a DB é feita nesta função,
 sem acesso direto do scanner (função "privada")
 */
-func saveIpScanned(database *bun.DB, ctx context.Context, sc ScanJSON, serving bool) error {
+func saveIpScanned(database bun.IDB, ctx context.Context, sc ScanJSON, serving bool) error {
 
 	if serving == true {
-		scan := &IpScanned{
+		scan := &ipScanned{
 			Ip:         sc.Ip,
 			Port:       sc.Port,
 			Protocol:   sc.Protocol,
@@ -126,7 +124,7 @@ func saveIpScanned(database *bun.DB, ctx context.Context, sc ScanJSON, serving b
 			return fmt.Errorf("Error while tring to save scan instance on Database.")
 		}
 	} else {
-		scan := &IpScanned{
+		scan := &ipScanned{
 			Ip:         sc.Ip,
 			Port:       sc.Port,
 			Protocol:   sc.Protocol,
