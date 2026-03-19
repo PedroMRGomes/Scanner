@@ -20,7 +20,7 @@ func main() {
 
 	t := time.Now()
 
-	sc := scanner.ScanJSON{Ip: "13.13.13.10", Port: "8080", Protocol: "HTTP", Scanned_at: t}
+	sc := scanner.ScanJSON{IP: "13.13.13.10", PORT: "8080", PROTOCOL: "HTTP", SCANNED_AT: t}
 
 	err = scanner.SaveScan(db, ctx, sc, true)
 	if err != nil {

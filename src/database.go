@@ -12,10 +12,10 @@ import (
 )
 
 type ScanJSON struct {
-	Ip         string    `json:"Ip"`
-	Port       string    `json:"Port"`
-	Protocol   string    `json:"Protocol"`
-	Scanned_at time.Time `json:"Scanned_at"`
+	IP         string    `json:"Ip"`
+	PORT       string    `json:"Port"`
+	PROTOCOL   string    `json:"Protocol"`
+	SCANNED_AT time.Time `json:"Scanned_at"`
 }
 
 type ipScanned struct {
@@ -92,10 +92,10 @@ func GetScanByIp(database *bun.DB, ctx context.Context, wantedIp string) ([]Scan
 
 	for i := range scansTemp {
 		scans = append(scans, ScanJSON{
-			Ip:         scansTemp[i].Ip,
-			Port:       scansTemp[i].Port,
-			Protocol:   scansTemp[i].Protocol,
-			Scanned_at: scansTemp[i].Scanned_at,
+			IP:         scansTemp[i].Ip,
+			PORT:       scansTemp[i].Port,
+			PROTOCOL:   scansTemp[i].Protocol,
+			SCANNED_AT: scansTemp[i].Scanned_at,
 		})
 	}
 
@@ -110,12 +110,12 @@ func saveIpScanned(database bun.IDB, ctx context.Context, sc ScanJSON, serving b
 
 	if serving == true {
 		scan := &ipScanned{
-			Ip:         sc.Ip,
-			Port:       sc.Port,
-			Protocol:   sc.Protocol,
+			Ip:         sc.IP,
+			Port:       sc.PORT,
+			Protocol:   sc.PROTOCOL,
 			Errors:     !serving, //Error é sempre inverso ao serving
 			Payload:    append(make([]byte, 1), 0x43),
-			Scanned_at: sc.Scanned_at,
+			Scanned_at: sc.SCANNED_AT,
 		}
 
 		_, err := database.NewInsert().Model(scan).Exec(ctx)
@@ -125,12 +125,12 @@ func saveIpScanned(database bun.IDB, ctx context.Context, sc ScanJSON, serving b
 		}
 	} else {
 		scan := &ipScanned{
-			Ip:         sc.Ip,
-			Port:       sc.Port,
-			Protocol:   sc.Protocol,
+			Ip:         sc.IP,
+			Port:       sc.PORT,
+			Protocol:   sc.PROTOCOL,
 			Errors:     !serving, //Error é sempre inverso ao serving
 			Payload:    nil,
-			Scanned_at: sc.Scanned_at,
+			Scanned_at: sc.SCANNED_AT,
 		}
 
 		_, err := database.NewInsert().Model(scan).Exec(ctx)

@@ -38,8 +38,8 @@ Neste método todos os parametros dos testes sao inicializados
 func (ds *DatabaseSuite) SetupTest() {
 
 	ds.ctx = context.Background()
-	ds.scan1 = ScanJSON{Ip: "1.1.1.1", Port: "1", Protocol: "MOCK", Scanned_at: time.Now().UTC().Round(time.Second)}
-	ds.scan2 = ScanJSON{Ip: "2.2.2.2", Port: "2", Protocol: "MOCK", Scanned_at: time.Now().UTC().Round(time.Second)}
+	ds.scan1 = ScanJSON{IP: "1.1.1.1", PORT: "1", PROTOCOL: "MOCK", SCANNED_AT: time.Now().UTC().Round(time.Second)}
+	ds.scan2 = ScanJSON{IP: "2.2.2.2", PORT: "2", PROTOCOL: "MOCK", SCANNED_AT: time.Now().UTC().Round(time.Second)}
 
 	tx, err := ds.db.BeginTx(ds.ctx, &sql.TxOptions{})
 	ds.Require().NoError(err)
@@ -97,10 +97,10 @@ func (ds *DatabaseSuite) TestSaveScan() {
 	for i := secondLastIndex; i < len(scans); i++ {
 
 		scan = append(scan, ScanJSON{
-			Ip:         scans[i].Ip,
-			Port:       scans[i].Port,
-			Protocol:   scans[i].Protocol,
-			Scanned_at: scans[i].Scanned_at,
+			IP:         scans[i].Ip,
+			PORT:       scans[i].Port,
+			PROTOCOL:   scans[i].Protocol,
+			SCANNED_AT: scans[i].Scanned_at,
 		})
 	}
 
