@@ -1,0 +1,20 @@
+services:
+    postgres:
+        container_name: scanner-postgres
+        image: postgres:18-alpine
+        environment:
+          - POSTGRES_DB=scanner_db
+          - POSTGRES_USER=scanner_user
+          - POSTGRES_PASSWORD=scanner_pass
+        ports:
+          - "8400:5432"
+
+    postgres-test:
+        container_name: scanner-postgres-test
+        image: postgres:18-alpine
+        environment:
+          - POSTGRES_DB=scanner_db_test
+          - POSTGRES_USER=scanner_user_test
+          - POSTGRES_PASSWORD=scanner_pass_test
+        ports:
+          - "8400:5432"
