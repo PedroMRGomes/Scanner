@@ -14,8 +14,8 @@ type DatabaseSuite struct {
 
 	db    *bun.DB
 	ctx   context.Context
-	scan1 ScanJSON
-	scan2 ScanJSON
+	scan1 *ScanJSON
+	scan2 *ScanJSON
 	tx    bun.Tx
 }
 
@@ -37,8 +37,8 @@ Neste método todos os parametros dos testes sao inicializados
 func (ds *DatabaseSuite) SetupTest() {
 
 	ds.ctx = context.Background()
-	ds.scan1 = *genMockScanJSON()
-	ds.scan2 = *genMockScanJSON()
+	ds.scan1 = genMockScanJSON()
+	ds.scan2 = genMockScanJSON()
 
 	tx, err := ds.db.BeginTx(ds.ctx, &sql.TxOptions{})
 	ds.Require().NoError(err)
@@ -80,10 +80,10 @@ func (ds *DatabaseSuite) TestSaveScan() {
 	var scans []ipScanned //meter publico (Há problema?) ou criar struct aqui dentro?
 	var scan []ScanJSON   //Este slice vai conter apenas os 2 scans MOCK
 
-	err := SaveScan(ds.tx, ds.ctx, ds.scan1, true)
+	err := SaveScan(ds.tx, ds.ctx, *ds.scan1, true)
 	ds.Require().NoError(err)
 
-	err = SaveScan(ds.tx, ds.ctx, ds.scan2, false)
+	err = SaveScan(ds.tx, ds.ctx, *ds.scan2, false)
 	ds.Require().NoError(err)
 
 	err = ds.tx.NewSelect().Model(&scans).Scan(ds.ctx)
