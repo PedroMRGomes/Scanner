@@ -11,7 +11,7 @@ import (
 
 func main() {
 	ctx := context.Background()
-	conn := "postgres://"+settings.DATABASE_USER+":"+settings.DATABASE_PASS+"@"+settings.DATABASE_HOST+"/"+settings.DATABASE_NAME+"?"+settings.DATABASE_SSL
+	conn := fmt.Sprintf("postgres://%s:%s@%s/%s?%s", settings.DATABASE_USER, settings.DATABASE_PASS, settings.DATABASE_HOST, settings.DATABASE_NAME, settings.DATABASE_SSL)
 
 	db, err := scanner.ConnectToDB(conn)
 	if err != nil {
