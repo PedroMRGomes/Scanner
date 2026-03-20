@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"scanner/settings"
 	"time"
 
 	"scanner"
@@ -10,7 +11,7 @@ import (
 
 func main() {
 	ctx := context.Background()
-	conn := "postgres://user1:password@localhost:5432/testdb?sslmode=disable"
+	conn := fmt.Sprintf("postgres://%s:%s@%s/%s?%s", settings.DATABASE_USER, settings.DATABASE_PASS, settings.DATABASE_HOST, settings.DATABASE_NAME, settings.DATABASE_SSL)
 
 	db, err := scanner.ConnectToDB(conn)
 	if err != nil {
