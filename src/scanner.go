@@ -162,15 +162,6 @@ func handleHTTPS(ip string, port string) (string, bool) {
 	return payload.String(), false
 }
 
-// helpers
-
-func errString(err error) string {
-	if err == nil {
-		return ""
-	}
-	return err.Error()
-}
-
 // CIDR utils
 
 func expandCIDR(cidr string) ([]string, error) {
