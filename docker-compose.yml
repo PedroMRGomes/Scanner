@@ -8,6 +8,8 @@ services:
           - POSTGRES_PASSWORD=scanner_pass
         ports:
           - "8400:5432"
+        volumes: 
+          - ./src/db_schema:/docker-entrypoint-initdb.d
 
     postgres-test:
         container_name: scanner-postgres-test
@@ -18,3 +20,5 @@ services:
           - POSTGRES_PASSWORD=scanner_pass_test
         ports:
           - "8400:5432"
+        volumes: 
+          - ./src/db_schema:/docker-entrypoint-initdb.d
