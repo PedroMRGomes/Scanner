@@ -1,10 +1,8 @@
 package test
 
 import (
-	"bytes"
 	"errors"
 	"io"
-	"os"
 	"testing"
 	"time"
 
@@ -152,7 +150,7 @@ func TestScanTargetHTTPWithMockHandler(t *testing.T) {
 
 	mockHandler.On("HandleHTTP", mockNetOps, "192.168.1.10", "80").Return("mock http payload", false).Once()
 
-	output := captureOutput(func() {
+	output := scanner.CaptureOutput(func() {
 		scanner.ScanTarget(mockNetOps, mockHandler, "192.168.1.10", "80", "HTTP")
 	})
 
@@ -171,7 +169,7 @@ func TestScanTargetHTTPSWithMockHandler(t *testing.T) {
 
 	mockHandler.On("HandleHTTPS", mockNetOps, "192.168.1.20", "443").Return("mock https payload", false).Once()
 
-	output := captureOutput(func() {
+	output := scanner.CaptureOutput(func() {
 		scanner.ScanTarget(mockNetOps, mockHandler, "192.168.1.20", "443", "HTTPS")
 	})
 
@@ -188,7 +186,7 @@ func TestScanTargetUnsupportedProtocolWithMockHandler(t *testing.T) {
 	mockNetOps := new(mock.MockNetOperations)
 	mockHandler := new(mock.MockProtocolHandler)
 
-	output := captureOutput(func() {
+	output := scanner.CaptureOutput(func() {
 		scanner.ScanTarget(mockNetOps, mockHandler, "192.168.1.30", "21", "FTP")
 	})
 
@@ -200,22 +198,3 @@ func TestScanTargetUnsupportedProtocolWithMockHandler(t *testing.T) {
 }
 
 //utils
-func captureOutput(fn func()) string {
-	oldStdout := os.Stdout
-
-	reader, writer, err := os.Pipe()
-	if err != nil {
-		return ""
-	}
-
-	os.Stdout = writer
-	fn()
-	_ = writer.Close()
-	os.Stdout = oldStdout
-
-	var buffer bytes.Buffer
-	_, _ = io.Copy(&buffer, reader)
-	_ = reader.Close()
-
-	return buffer.String()
-}
