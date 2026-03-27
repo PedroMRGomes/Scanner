@@ -3,7 +3,9 @@ package scanner
 import (
 	"context"
 	"database/sql"
+	"fmt"
 	"testing"
+	"scanner/settings"
 
 	"github.com/stretchr/testify/suite"
 	"github.com/uptrace/bun"
@@ -24,7 +26,9 @@ Este metódo serve para não termos que iniciar a ligação a base de dados em c
 */
 func (ds *DatabaseSuite) SetupSuite() {
 
-	db, err := ConnectToDB("postgres://user1:password@localhost:5432/testdb?sslmode=disable")
+	conn := fmt.Sprintf("postgres://%s:%s@%s/%s?%s", settings.TEST_DATABASE_USER, settings.TEST_DATABASE_PASS, settings.TEST_DATABASE_HOST, settings.TEST_DATABASE_NAME, settings.TEST_DATABASE_SSL)
+
+	db, err := ConnectToDB(conn)
 	ds.Require().NoError(err)
 	ds.Require().NotNil(db)
 
