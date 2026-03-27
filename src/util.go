@@ -1,6 +1,6 @@
 package scanner
 
-func errString(err error) string {
+func ErrString(err error) string {
 	if err == nil {
 		return ""
 	}

@@ -18,9 +18,62 @@ type ScanResult struct {
 	ScannedAt string `json:"scannedAt"`
 }
 
-// scan(IPRange, PortSet, Protocol): percorre o range e chama scanTarget
+type NetOperations interface {
+	DialTimeout(protocol, address string) (net.Conn, error)
+	TLSDial(protocol, address, serverName string) (net.Conn, error)
+	GetReadTimeout() time.Duration
+}
+
+type NetOps struct {
+	connectTimeout time.Duration
+	readTimeout    time.Duration
+}
+
+func NewNetOperations() NetOperations {
+	return &NetOps{
+		connectTimeout: 700 * time.Millisecond,
+		readTimeout:    1500 * time.Millisecond,
+	}
+}
+
+func (n *NetOps) DialTimeout(protocol, address string) (net.Conn, error) {
+	return net.DialTimeout(protocol, address, n.connectTimeout)
+}
+
+func (n *NetOps) TLSDial(protocol, address, serverName string) (net.Conn, error) {
+	dialer := &net.Dialer{Timeout: n.connectTimeout}
+
+	return tls.DialWithDialer(dialer, protocol, address, &tls.Config{
+		InsecureSkipVerify: true,
+		ServerName:         serverName,
+	})
+}
+
+func (n *NetOps) GetReadTimeout() time.Duration {
+	return n.readTimeout
+}
+
+type ProtocolHandler interface {
+	HandleHTTP(netOps NetOperations, ip string, port string) (string, bool)
+	HandleHTTPS(netOps NetOperations, ip string, port string) (string, bool)
+}
+
+type ProtocolHandlerS struct{}
+
+func (h *ProtocolHandlerS) HandleHTTP(netOps NetOperations, ip string, port string) (string, bool) {
+	return HandleHTTP(netOps, ip, port)
+}
+
+func (h *ProtocolHandlerS) HandleHTTPS(netOps NetOperations, ip string, port string) (string, bool) {
+	return HandleHTTPS(netOps, ip, port)
+}
+
+// Scan(IPRange, PortSet, Protocol)
 func Scan(ipRange string, portSet []string, protocol string) {
-	ips, err := expandCIDR(ipRange)
+	netOps := NewNetOperations()
+	handler := &ProtocolHandlerS{}
+
+	ips, err := ExpandCIDR(ipRange)
 	if err != nil {
 		fmt.Println("Erro no CIDR:", err)
 		return
@@ -28,13 +81,13 @@ func Scan(ipRange string, portSet []string, protocol string) {
 
 	for _, ip := range ips {
 		for _, port := range portSet {
-			scanTarget(ip, port, protocol)
+			ScanTarget(netOps, handler, ip, port, protocol)
 		}
 	}
 }
 
-// scanTarget(IP, Port, Protocol): conecta, envia request e cria JSON com o resultado
-func scanTarget(ip string, port string, protocol string) {
+// scanTarget(IP, Port, Protocol)
+func ScanTarget(netOps NetOperations, handler ProtocolHandler, ip string, port string, protocol string) {
 	protocol = strings.ToUpper(strings.TrimSpace(protocol))
 	address := ip + ":" + port
 
@@ -44,9 +97,9 @@ func scanTarget(ip string, port string, protocol string) {
 	var errorFound bool
 
 	if protocol == "HTTP" {
-		payload, errorFound = handleHTTP(ip, port)
+		payload, errorFound = handler.HandleHTTP(netOps, ip, port)
 	} else if protocol == "HTTPS" {
-		payload, errorFound = handleHTTPS(ip, port)
+		payload, errorFound = handler.HandleHTTPS(netOps, ip, port)
 	} else {
 		payload = "Protocolo não suportado"
 		errorFound = true
@@ -70,12 +123,10 @@ func scanTarget(ip string, port string, protocol string) {
 	fmt.Println(string(jsonData))
 }
 
-func handleHTTP(ip string, port string) (string, bool) {
+func HandleHTTP(netOps NetOperations, ip string, port string) (string, bool) {
 	address := ip + ":" + port
-	connectTimeout := 700 * time.Millisecond
-	readTimeout := 1500 * time.Millisecond
 
-	conn, err := net.DialTimeout("tcp", address, connectTimeout)
+	conn, err := netOps.DialTimeout("tcp", address)
 	if err != nil {
 		return err.Error(), true
 	}
@@ -96,7 +147,7 @@ func handleHTTP(ip string, port string) (string, bool) {
 	var payload strings.Builder
 
 	for {
-		_ = conn.SetReadDeadline(time.Now().Add(readTimeout))
+		_ = conn.SetReadDeadline(time.Now().Add(netOps.GetReadTimeout()))
 		n, rerr := conn.Read(buffer)
 
 		if n > 0 {
@@ -104,7 +155,7 @@ func handleHTTP(ip string, port string) (string, bool) {
 		}
 
 		if rerr != nil {
-			if errString(rerr) != "" {
+			if ErrString(rerr) != "" {
 				fmt.Println("\n[read end]:", rerr)
 			}
 			break
@@ -114,16 +165,10 @@ func handleHTTP(ip string, port string) (string, bool) {
 	return payload.String(), false
 }
 
-func handleHTTPS(ip string, port string) (string, bool) {
+func HandleHTTPS(netOps NetOperations, ip string, port string) (string, bool) {
 	address := ip + ":" + port
-	connectTimeout := 700 * time.Millisecond
-	readTimeout := 1500 * time.Millisecond
 
-	dialer := &net.Dialer{Timeout: connectTimeout}
-	conn, err := tls.DialWithDialer(dialer, "tcp", address, &tls.Config{
-		InsecureSkipVerify: true,
-		ServerName:         ip,
-	})
+	conn, err := netOps.TLSDial("tcp", address, ip)
 	if err != nil {
 		return err.Error(), true
 	}
@@ -144,7 +189,7 @@ func handleHTTPS(ip string, port string) (string, bool) {
 	var payload strings.Builder
 
 	for {
-		_ = conn.SetReadDeadline(time.Now().Add(readTimeout))
+		_ = conn.SetReadDeadline(time.Now().Add(netOps.GetReadTimeout()))
 		n, rerr := conn.Read(buffer)
 
 		if n > 0 {
@@ -152,7 +197,7 @@ func handleHTTPS(ip string, port string) (string, bool) {
 		}
 
 		if rerr != nil {
-			if errString(rerr) != "" {
+			if ErrString(rerr) != "" {
 				fmt.Println("\n[read end]:", rerr)
 			}
 			break
@@ -162,22 +207,20 @@ func handleHTTPS(ip string, port string) (string, bool) {
 	return payload.String(), false
 }
 
-// CIDR utils
-
-func expandCIDR(cidr string) ([]string, error) {
+func ExpandCIDR(cidr string) ([]string, error) {
 	ip, ipNet, err := net.ParseCIDR(cidr)
 	if err != nil {
 		return nil, err
 	}
 
 	var ips []string
-	for ip := ip.Mask(ipNet.Mask); ipNet.Contains(ip); incIP(ip) {
+	for ip := ip.Mask(ipNet.Mask); ipNet.Contains(ip); IncIP(ip) {
 		ips = append(ips, ip.String())
 	}
 	return ips, nil
 }
 
-func incIP(ip net.IP) {
+func IncIP(ip net.IP) {
 	for j := len(ip) - 1; j >= 0; j-- {
 		ip[j]++
 		if ip[j] != 0 {

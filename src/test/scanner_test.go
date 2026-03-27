@@ -1,4 +1,4 @@
-package scanner
+package test
 
 import (
 	"errors"
@@ -7,10 +7,14 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	
+	"scanner"
 )
 
+
+//expandCIDR tests
 func TestExpandCIDR(t *testing.T) {
-	result, err := expandCIDR("192.168.1.0/30")
+	result, err := scanner.ExpandCIDR("192.168.1.0/30")
 
 	require.NoError(t, err)
 
@@ -25,14 +29,14 @@ func TestExpandCIDR(t *testing.T) {
 }
 
 func TestExpandCIDRInvalid(t *testing.T) {
-	result, err := expandCIDR("Hello Wolrd!")
+	result, err := scanner.ExpandCIDR("invalid")
 
 	assert.Error(t, err)
 	assert.Nil(t, result)
 }
 
 func TestExpandCIDRSingleIP(t *testing.T) {
-	result, err := expandCIDR("192.168.1.5/32")
+	result, err := scanner.ExpandCIDR("192.168.1.5/32")
 
 	require.NoError(t, err)
 
@@ -44,7 +48,7 @@ func TestExpandCIDRSingleIP(t *testing.T) {
 }
 
 func TestExpandCIDRTwoIPs(t *testing.T) {
-	result, err := expandCIDR("192.168.1.0/31")
+	result, err := scanner.ExpandCIDR("192.168.1.0/31")
 
 	require.NoError(t, err)
 
@@ -57,19 +61,21 @@ func TestExpandCIDRTwoIPs(t *testing.T) {
 }
 
 func TestExpandCIDRSize(t *testing.T) {
-	result, err := expandCIDR("192.168.1.0/24")
+	result, err := scanner.ExpandCIDR("192.168.1.0/24")
 
 	require.NoError(t, err)
 
-	expected := 256
-	assert.Equal(t, expected, len(result))
+	assert.Equal(t, 256, len(result))
 }
 
+
+//incIP tests
 func TestIncIP(t *testing.T) {
 	ip := net.ParseIP("192.168.1.1").To4()
+
 	require.NotNil(t, ip)
 
-	incIP(ip)
+	scanner.IncIP(ip)
 
 	expected := "192.168.1.2"
 	result := ip.String()
@@ -79,9 +85,10 @@ func TestIncIP(t *testing.T) {
 
 func TestIncIPCarry(t *testing.T) {
 	ip := net.ParseIP("192.168.1.255").To4()
+
 	require.NotNil(t, ip)
 
-	incIP(ip)
+	scanner.IncIP(ip)
 
 	expected := "192.168.2.0"
 	result := ip.String()
@@ -91,9 +98,10 @@ func TestIncIPCarry(t *testing.T) {
 
 func TestIncIPOverflow(t *testing.T) {
 	ip := net.ParseIP("255.255.255.255").To4()
+
 	require.NotNil(t, ip)
 
-	incIP(ip)
+	scanner.IncIP(ip)
 
 	expected := "0.0.0.0"
 	result := ip.String()
@@ -101,8 +109,11 @@ func TestIncIPOverflow(t *testing.T) {
 	assert.Equal(t, expected, result)
 }
 
+
+//errString tests
 func TestErrStringNil(t *testing.T) {
-	result := errString(nil)
+	result := scanner.ErrString(nil)
+
 	expected := ""
 
 	assert.Equal(t, expected, result)
@@ -111,7 +122,8 @@ func TestErrStringNil(t *testing.T) {
 func TestErrStringWithError(t *testing.T) {
 	err := errors.New("test error")
 
-	result := errString(err)
+	result := scanner.ErrString(err)
+
 	expected := "test error"
 
 	assert.Equal(t, expected, result)
@@ -120,7 +132,8 @@ func TestErrStringWithError(t *testing.T) {
 func TestErrStringEmptyError(t *testing.T) {
 	err := errors.New("")
 
-	result := errString(err)
+	result := scanner.ErrString(err)
+
 	expected := ""
 
 	assert.Equal(t, expected, result)
