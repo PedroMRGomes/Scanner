@@ -116,14 +116,14 @@ func (ds *DatabaseSuite) TestSaveScan() {
 	ds.Require().NotEmpty(scan)
 
 	//Testa SCAN1
-	ds.Assert().Equal(scan[0], ds.scan1) //Testa para verificar que o estamos a testar é de facto o scan1 (mock)
+	ds.Assert().Equal(scan[0], *ds.scan1) //Testa para verificar que o estamos a testar é de facto o scan1 (mock)
 
 	ds.Assert().Equal([]byte{0x0, 0x43}, scans[secondLastIndex].Payload) //Testa o payload correto para serving == true
 
 	ds.Assert().Equal(false, scans[secondLastIndex].Errors) //Testa para ver se errors é inserido corretamente -> !serving
 
 	//Testa SCAN2
-	ds.Assert().Equal(scan[1], ds.scan2)
+	ds.Assert().Equal(scan[1], *ds.scan2)
 
 	ds.Assert().Equal([]byte(nil), scans[secondLastIndex+1].Payload)
 
