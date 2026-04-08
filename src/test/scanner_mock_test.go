@@ -196,5 +196,3 @@ func TestScanTargetUnsupportedProtocolWithMockHandler(t *testing.T) {
 	assert.Contains(t, output, `"errors": true`)
 	assert.Contains(t, output, `Protocolo não suportado`)
 }
-
-//utils
