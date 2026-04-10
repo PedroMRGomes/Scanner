@@ -39,13 +39,16 @@ func (m *MockConn) RemoteAddr() net.Addr {
 }
 
 func (m *MockConn) SetDeadline(t time.Time) error {
-	return nil
+	args := m.Called(t)
+	return args.Error(0)
 }
 
 func (m *MockConn) SetReadDeadline(t time.Time) error {
-	return nil
+	args := m.Called(t)
+	return args.Error(0)
 }
 
 func (m *MockConn) SetWriteDeadline(t time.Time) error {
-	return nil
+	args := m.Called(t)
+	return args.Error(0)
 }
