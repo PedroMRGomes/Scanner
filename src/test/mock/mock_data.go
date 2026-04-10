@@ -1,18 +1,25 @@
-package scanner
+package mock
 
 import (
 	"fmt"
 	"math/rand"
+	"scanner"
 	"time"
+
+	"github.com/stretchr/testify/mock"
 )
 
-//Pedir ajuda no *ScanJSON
-func genMockScanJSON() *ScanJSON {
+type MockScan struct {
+	mock.Mock
+}
 
-	scan := &ScanJSON {
-		IP: makeMockIP(),
-		PORT: makeMockPort(),
-		PROTOCOL: chooseRandomProtocol(),
+//Esta função, juntamente com as definidas abaixo irá retornar o Mock Scan utiulizado nos testes
+func (m *MockScan) GenMockScanJSON() *scanner.ScanJSON {
+
+	scan := &scanner.ScanJSON{
+		IP:         makeMockIP(),
+		PORT:       makeMockPort(),
+		PROTOCOL:   chooseRandomProtocol(),
 		SCANNED_AT: time.Now().UTC().Round(time.Second),
 	}
 
@@ -21,7 +28,7 @@ func genMockScanJSON() *ScanJSON {
 
 /*
 ESta função devolve um mock IP gerando octetos de 0 a 255
-rand.Intn é exclusivo 
+rand.Intn é exclusivo
 */
 func makeMockIP() string {
 
@@ -38,7 +45,7 @@ Esta função devolve uma mock Port, gerando um numero aleatorio para a mesma en
 rand.Intn é exclusivo
 */
 func makeMockPort() string {
-	
+
 	port := rand.Intn(65536)
 
 	for port == 0 {
@@ -55,16 +62,16 @@ proveniente de uma escolha aleatória
 func chooseRandomProtocol() string {
 
 	var protocol string
-	randomNum := rand.Intn(2) 
+	randomNum := rand.Intn(2)
 
 	switch randomNum {
-	
+
 	case 0:
 		protocol = "HTTP"
-		
+
 	case 1:
 		protocol = "HTTPS"
 	}
-	
+
 	return protocol
 }

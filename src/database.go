@@ -18,7 +18,7 @@ type ScanJSON struct {
 	SCANNED_AT time.Time `json:"Scanned_at"`
 }
 
-type ipScanned struct {
+type IpScanned struct {
 	bun.BaseModel `bun:"table:ip_scanned"`
 
 	Id         int64     `bun:",type:serial,notnull,pk,autoincrement"`
@@ -82,7 +82,7 @@ GetScanByIp(db, ctx, "13.13.13.10")
 func GetScanByIp(database *bun.DB, ctx context.Context, wantedIp string) ([]ScanJSON, error) {
 
 	var scans []ScanJSON
-	var scansTemp []ipScanned
+	var scansTemp []IpScanned
 
 	err := database.NewSelect().Model(&scansTemp).Where("ip = ?", wantedIp).Scan(ctx)
 
@@ -109,7 +109,7 @@ sem acesso direto do scanner (função "privada")
 func saveIpScanned(database bun.IDB, ctx context.Context, sc ScanJSON, serving bool) error {
 
 	if serving == true {
-		scan := &ipScanned{
+		scan := &IpScanned{
 			Ip:         sc.IP,
 			Port:       sc.PORT,
 			Protocol:   sc.PROTOCOL,
@@ -124,7 +124,7 @@ func saveIpScanned(database bun.IDB, ctx context.Context, sc ScanJSON, serving b
 			return fmt.Errorf("Error while tring to save scan instance on Database.")
 		}
 	} else {
-		scan := &ipScanned{
+		scan := &IpScanned{
 			Ip:         sc.IP,
 			Port:       sc.PORT,
 			Protocol:   sc.PROTOCOL,
