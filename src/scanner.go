@@ -137,6 +137,7 @@ func ScanTarget(
 		PROTOCOL:   protocol,
 		SCANNED_AT: time.Now(),
 	}
+	
 
 	serving := !errorFound
 
