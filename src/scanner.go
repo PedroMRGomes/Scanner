@@ -1,12 +1,15 @@
 package scanner
 
 import (
+	"context"
 	"crypto/tls"
 	"encoding/json"
 	"fmt"
 	"net"
 	"strings"
 	"time"
+
+	"github.com/uptrace/bun"
 )
 
 type ScanResult struct {
@@ -68,8 +71,7 @@ func (h *ProtocolHandlerS) HandleHTTPS(netOps NetOperations, ip string, port str
 	return HandleHTTPS(netOps, ip, port)
 }
 
-// Scan(IPRange, PortSet, Protocol)
-func Scan(ipRange string, portSet []string, protocol string) {
+func Scan(db bun.IDB, ctx context.Context, ipRange string, portSet []string, protocol string) {
 	netOps := NewNetOperations()
 	handler := &ProtocolHandlerS{}
 
@@ -81,13 +83,20 @@ func Scan(ipRange string, portSet []string, protocol string) {
 
 	for _, ip := range ips {
 		for _, port := range portSet {
-			ScanTarget(netOps, handler, ip, port, protocol)
+			ScanTarget(db, ctx, netOps, handler, ip, port, protocol)
 		}
 	}
 }
 
-// scanTarget(IP, Port, Protocol)
-func ScanTarget(netOps NetOperations, handler ProtocolHandler, ip string, port string, protocol string) {
+func ScanTarget(
+	db bun.IDB, 
+	ctx context.Context, 
+	netOps NetOperations, 
+	handler ProtocolHandler, 
+	ip string, 
+	port string, 
+	protocol string,
+	){
 	protocol = strings.ToUpper(strings.TrimSpace(protocol))
 	address := ip + ":" + port
 
@@ -121,6 +130,20 @@ func ScanTarget(netOps NetOperations, handler ProtocolHandler, ip string, port s
 	}
 
 	fmt.Println(string(jsonData))
+
+	sc := ScanJSON{
+		IP:         ip,
+		PORT:       port,
+		PROTOCOL:   protocol,
+		SCANNED_AT: time.Now(),
+	}
+
+	serving := !errorFound
+
+	err = SaveScan(db, ctx, sc, serving)
+	if err != nil {
+		fmt.Println("Erro ao guardar scan na base de dados:", err)
+	}
 }
 
 func HandleHTTP(netOps NetOperations, ip string, port string) (string, bool) {
