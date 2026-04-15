@@ -1,9 +1,13 @@
-package scanner
+package test
 
 import (
 	"context"
 	"database/sql"
+	"fmt"
 	"testing"
+	"scanner/settings"
+	"scanner"
+	"scanner/test/mock"
 
 	"github.com/stretchr/testify/suite"
 	"github.com/uptrace/bun"
@@ -14,8 +18,8 @@ type DatabaseSuite struct {
 
 	db    *bun.DB
 	ctx   context.Context
-	scan1 *ScanJSON
-	scan2 *ScanJSON
+	scan1 *scanner.ScanJSON
+	scan2 *scanner.ScanJSON
 	tx    bun.Tx
 }
 
@@ -24,7 +28,9 @@ Este metódo serve para não termos que iniciar a ligação a base de dados em c
 */
 func (ds *DatabaseSuite) SetupSuite() {
 
-	db, err := ConnectToDB("postgres://user1:password@localhost:5432/testdb?sslmode=disable")
+	conn := fmt.Sprintf("postgres://%s:%s@%s/%s?%s", settings.TEST_DATABASE_USER, settings.TEST_DATABASE_PASS, settings.TEST_DATABASE_HOST, settings.TEST_DATABASE_NAME, settings.TEST_DATABASE_SSL)
+
+	db, err := scanner.ConnectToDB(conn)
 	ds.Require().NoError(err)
 	ds.Require().NotNil(db)
 
@@ -37,8 +43,11 @@ Neste método todos os parametros dos testes sao inicializados
 func (ds *DatabaseSuite) SetupTest() {
 
 	ds.ctx = context.Background()
-	ds.scan1 = genMockScanJSON()
-	ds.scan2 = genMockScanJSON()
+
+	m := &mock.MockScan{}
+
+	ds.scan1 = m.GenMockScanJSON()
+	ds.scan2 = m.GenMockScanJSON()
 
 	tx, err := ds.db.BeginTx(ds.ctx, &sql.TxOptions{})
 	ds.Require().NoError(err)
@@ -77,13 +86,13 @@ inseridos foram os mock, e confirmando que tanto o payload e o errors, estao cor
 */
 func (ds *DatabaseSuite) TestSaveScan() {
 
-	var scans []ipScanned //meter publico (Há problema?) ou criar struct aqui dentro?
-	var scan []ScanJSON   //Este slice vai conter apenas os 2 scans MOCK
+	var scans []scanner.IpScanned //Problema publico?
+	var scan []scanner.ScanJSON   //Este slice vai conter apenas os 2 scans MOCK
 
-	err := SaveScan(ds.tx, ds.ctx, *ds.scan1, true)
+	err := scanner.SaveScan(ds.tx, ds.ctx, *ds.scan1, true)
 	ds.Require().NoError(err)
 
-	err = SaveScan(ds.tx, ds.ctx, *ds.scan2, false)
+	err = scanner.SaveScan(ds.tx, ds.ctx, *ds.scan2, false)
 	ds.Require().NoError(err)
 
 	err = ds.tx.NewSelect().Model(&scans).Scan(ds.ctx)
@@ -95,7 +104,7 @@ func (ds *DatabaseSuite) TestSaveScan() {
 
 	for i := secondLastIndex; i < len(scans); i++ {
 
-		scan = append(scan, ScanJSON{
+		scan = append(scan, scanner.ScanJSON{
 			IP:         scans[i].Ip,
 			PORT:       scans[i].Port,
 			PROTOCOL:   scans[i].Protocol,
@@ -107,14 +116,14 @@ func (ds *DatabaseSuite) TestSaveScan() {
 	ds.Require().NotEmpty(scan)
 
 	//Testa SCAN1
-	ds.Assert().Equal(scan[0], ds.scan1) //Testa para verificar que o estamos a testar é de facto o scan1 (mock)
+	ds.Assert().Equal(scan[0], *ds.scan1) //Testa para verificar que o estamos a testar é de facto o scan1 (mock)
 
 	ds.Assert().Equal([]byte{0x0, 0x43}, scans[secondLastIndex].Payload) //Testa o payload correto para serving == true
 
 	ds.Assert().Equal(false, scans[secondLastIndex].Errors) //Testa para ver se errors é inserido corretamente -> !serving
 
 	//Testa SCAN2
-	ds.Assert().Equal(scan[1], ds.scan2)
+	ds.Assert().Equal(scan[1], *ds.scan2)
 
 	ds.Assert().Equal([]byte(nil), scans[secondLastIndex+1].Payload)
 
