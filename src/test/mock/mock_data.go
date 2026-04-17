@@ -16,10 +16,10 @@ type MockScan struct {
 //Esta função, juntamente com as definidas abaixo irá retornar o Mock Scan utiulizado nos testes
 func (m *MockScan) GenMockScanJSON() *scanner.ScanJSON {
 
-	scan := &scanner.ScanJSON{
-		IP:         makeMockIP(),
-		PORT:       makeMockPort(),
-		PROTOCOL:   chooseRandomProtocol(),
+	scan := &scanner.ScanJSON {
+		IP: m.MakeMockIP(),
+		PORT: m.MakeMockPort(),
+		PROTOCOL: m.ChooseRandomProtocol(),
 		SCANNED_AT: time.Now().UTC().Round(time.Second),
 	}
 
@@ -30,7 +30,7 @@ func (m *MockScan) GenMockScanJSON() *scanner.ScanJSON {
 ESta função devolve um mock IP gerando octetos de 0 a 255
 rand.Intn é exclusivo
 */
-func makeMockIP() string {
+func (m *MockScan) MakeMockIP() string {
 
 	firstOctet := rand.Intn(256)
 	secondOctet := rand.Intn(256)
@@ -44,8 +44,8 @@ func makeMockIP() string {
 Esta função devolve uma mock Port, gerando um numero aleatorio para a mesma entre 0 e 65535
 rand.Intn é exclusivo
 */
-func makeMockPort() string {
-
+func (m *MockScan) MakeMockPort() string {
+	
 	port := rand.Intn(65536)
 
 	for port == 0 {
@@ -59,7 +59,7 @@ func makeMockPort() string {
 Esta função devolve um protocolo que é HTTP ou HTTPS
 proveniente de uma escolha aleatória
 */
-func chooseRandomProtocol() string {
+func (m *MockScan) ChooseRandomProtocol() string {
 
 	var protocol string
 	randomNum := rand.Intn(2)
