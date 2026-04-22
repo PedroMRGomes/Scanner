@@ -89,14 +89,14 @@ func Scan(db bun.IDB, ctx context.Context, ipRange string, portSet []string, pro
 }
 
 func ScanTarget(
-	db bun.IDB, 
-	ctx context.Context, 
-	netOps NetOperations, 
-	handler ProtocolHandler, 
-	ip string, 
-	port string, 
+	db bun.IDB,
+	ctx context.Context,
+	netOps NetOperations,
+	handler ProtocolHandler,
+	ip string,
+	port string,
 	protocol string,
-	){
+) {
 	protocol = strings.ToUpper(strings.TrimSpace(protocol))
 	address := ip + ":" + port
 
