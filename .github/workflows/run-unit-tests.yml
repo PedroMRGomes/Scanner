@@ -31,6 +31,9 @@ jobs:
         with:
           go-version: '1.26'
 
+      - name: Install postgres client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+
       - name: Wait for test database
         run: |
           until pg_isready -h localhost -p 8400 -U scanner_user_test -d scanner_db_test; do
@@ -40,7 +43,21 @@ jobs:
         env:
           PGPASSWORD: scanner_pass_test
 
-      - name: Run unit tests in src
+      - name: Create test schema
+        run: |
+          psql "postgresql://scanner_user_test:scanner_pass_test@localhost:8400/scanner_db_test?sslmode=disable" <<'SQL'
+          CREATE TABLE ip_scanned (
+            id          SERIAL NOT NULL PRIMARY KEY,
+            ip          VARCHAR(15) NOT NULL,
+            port        TEXT NOT NULL,
+            protocol    TEXT NOT NULL,
+            errors      BOOLEAN NOT NULL,
+            payload     BYTEA,
+            scanned_at  TIMESTAMP(0) NOT NULL
+          );
+          SQL
+
+      - name: Run unit tests
         working-directory: ./src
         env:
           TEST_DATABASE_USER: scanner_user_test
@@ -48,4 +65,6 @@ jobs:
           TEST_DATABASE_HOST: localhost:8400
           TEST_DATABASE_NAME: scanner_db_test
           TEST_DATABASE_SSL: sslmode=disable
-        run: go test -v ./test/...
+        run: |
+          go test -v .
+          go test -v ./test/...
