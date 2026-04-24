@@ -22,7 +22,7 @@ jobs:
         env:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
         with:
-          args: >
+          args: |
             ${{ github.event_name == 'push' && format('🫸 Push to branch {0}', github.ref_name) || '' }}
 
             ${{ github.event_name == 'pull_request' && '🆕 New Pull Request opened!' || '' }}
