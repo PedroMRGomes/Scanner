@@ -23,7 +23,7 @@ jobs:
         with:
           args: |
             ```
-            ${{ github.event_name == 'push' && format('🟣 Push to branch {0}', github.ref_name) || '' }}
+            ${{ github.event_name == 'push' && format('🫸 Push to branch {0}', github.ref_name) || '' }}
             ${{ github.event_name == 'pull_request' && '🟡 New Pull Request opened!' || '' }}
             ${{ github.event_name == 'workflow_run' && (
                 github.event.workflow_run.conclusion == 'success' && '🟢 Tests passed!' ||
