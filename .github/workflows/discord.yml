@@ -23,9 +23,9 @@ jobs:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
         with:
           args: >
-            ${{ github.event_name == 'push' && '🪢 Merge to master!' || '' }}
+            ${{ github.event_name == 'push' && format('🫸 Push to branch {0}', github.ref_name) || '' }}
 
-            ${{ github.event_name == 'pull_request' && '🟡 New Pull Request opened!' || '' }}
+            ${{ github.event_name == 'pull_request' && '🆕 New Pull Request opened!' || '' }}
 
             ${{ github.event_name == 'workflow_run' && (
                 github.event.workflow_run.conclusion == 'success' && '🟢 Tests passed!' ||
@@ -38,5 +38,7 @@ jobs:
             👤 Author: ${{ github.actor }}
 
             🌿 Branch: ${{ github.ref_name }}
+
+            💬 Commit message: ${{ github.event.head_commit.message }}
 
             🔗 Commit: https://github.com/${{ github.repository }}/commit/${{ github.sha }}
