@@ -5,13 +5,32 @@ import (
 	"io"
 	"testing"
 	"time"
+	"context"
+	"fmt"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/uptrace/bun"
 
 	"scanner"
 	"scanner/test/mock"
+	"scanner/settings"
+
 )
 
+func openTestDB(t *testing.T) *bun.DB {
+	conn := fmt.Sprintf(
+		"postgres://%s:%s@%s/%s?%s",
+		settings.TEST_DATABASE_USER,
+		settings.TEST_DATABASE_PASS,
+		settings.TEST_DATABASE_HOST,
+		settings.TEST_DATABASE_NAME,
+		settings.TEST_DATABASE_SSL,
+	)
+
+	db, err := scanner.ConnectToDB(conn)
+	assert.NoError(t, err)
+	return db
+}
 
 // handlehttp
 func TestHandleHTTPSuccessWithMocks(t *testing.T) {
@@ -143,15 +162,21 @@ func TestHandleHTTPSWriteErrorWithMocks(t *testing.T) {
 	mockConn.AssertExpectations(t)
 }
 
-//scantarget
+// scantarget
 func TestScanTargetHTTPWithMockHandler(t *testing.T) {
+	db := openTestDB(t)
+	defer db.Close()
+
+	ctx := context.Background()
 	mockNetOps := new(mock.MockNetOperations)
 	mockHandler := new(mock.MockProtocolHandler)
 
-	mockHandler.On("HandleHTTP", mockNetOps, "192.168.1.10", "80").Return("mock http payload", false).Once()
+	mockHandler.On("HandleHTTP", mockNetOps, "192.168.1.10", "80").
+		Return("mock http payload", false).
+		Once()
 
 	output := scanner.CaptureOutput(func() {
-		scanner.ScanTarget(mockNetOps, mockHandler, "192.168.1.10", "80", "HTTP")
+		scanner.ScanTarget(db, ctx, mockNetOps, mockHandler, "192.168.1.10", "80", "HTTP")
 	})
 
 	assert.Contains(t, output, `"ip": "192.168.1.10"`)
@@ -164,13 +189,19 @@ func TestScanTargetHTTPWithMockHandler(t *testing.T) {
 }
 
 func TestScanTargetHTTPSWithMockHandler(t *testing.T) {
+	db := openTestDB(t)
+	defer db.Close()
+
+	ctx := context.Background()
 	mockNetOps := new(mock.MockNetOperations)
 	mockHandler := new(mock.MockProtocolHandler)
 
-	mockHandler.On("HandleHTTPS", mockNetOps, "192.168.1.20", "443").Return("mock https payload", false).Once()
+	mockHandler.On("HandleHTTPS", mockNetOps, "192.168.1.20", "443").
+		Return("mock https payload", false).
+		Once()
 
 	output := scanner.CaptureOutput(func() {
-		scanner.ScanTarget(mockNetOps, mockHandler, "192.168.1.20", "443", "HTTPS")
+		scanner.ScanTarget(db, ctx, mockNetOps, mockHandler, "192.168.1.20", "443", "HTTPS")
 	})
 
 	assert.Contains(t, output, `"ip": "192.168.1.20"`)
@@ -183,11 +214,15 @@ func TestScanTargetHTTPSWithMockHandler(t *testing.T) {
 }
 
 func TestScanTargetUnsupportedProtocolWithMockHandler(t *testing.T) {
+	db := openTestDB(t)
+	defer db.Close()
+
+	ctx := context.Background()
 	mockNetOps := new(mock.MockNetOperations)
 	mockHandler := new(mock.MockProtocolHandler)
 
 	output := scanner.CaptureOutput(func() {
-		scanner.ScanTarget(mockNetOps, mockHandler, "192.168.1.30", "21", "FTP")
+		scanner.ScanTarget(db, ctx, mockNetOps, mockHandler, "192.168.1.30", "21", "FTP")
 	})
 
 	assert.Contains(t, output, `"ip": "192.168.1.30"`)
