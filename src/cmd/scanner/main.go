@@ -2,9 +2,11 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"log"
 	"os"
 	"scanner"
+	"scanner/settings"
 	"slices"
 	"strings"
 
@@ -19,6 +21,8 @@ func main() {
 			firstArg := cmd.Args().Get(0)  //Gets the first argument of the command
 			secondArg := cmd.Args().Get(1) //Gets the second argument of the command
 			portset := []string{}
+			ctx = context.Background()
+			db, _ := scanner.ConnectToDB(fmt.Sprintf("postgres://%s:%s@%s/%s?%s", settings.DATABASE_USER, settings.DATABASE_PASS, settings.DATABASE_HOST, settings.DATABASE_NAME, settings.DATABASE_SSL))
 
 			// Se o comando tiver a virgula quer dizer que no primeiro argumento recebemos mais que um PROTOCOLO:PORTA
 			if strings.Contains(firstArg, ",") {
@@ -44,7 +48,7 @@ func main() {
 						portset = append(portset, port)
 					}
 
-					scanner.Scan(secondArg, portset, protocol)
+					scanner.Scan(db, ctx, secondArg, portset, protocol)
 					portset = slices.Delete(portset, 0, len(portset))
 				}
 			} else {
@@ -64,7 +68,7 @@ func main() {
 					portset = append(portset, port)
 				}
 
-				scanner.Scan(secondArg, portset, protocol)
+				scanner.Scan(db, ctx, secondArg, portset, protocol)
 			}
 			return nil
 		},
