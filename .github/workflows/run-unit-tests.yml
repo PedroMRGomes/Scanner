@@ -2,7 +2,8 @@ name: Run Unit Tests
 
 on:
   push:
-    branches: [ "implement-run-unit-test-action" ]
+    branches: 
+  pull_request:
 
 jobs:
   test:
@@ -24,7 +25,8 @@ jobs:
           --health-retries=5
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
       - name: Set up Go
         uses: actions/setup-go@v4
@@ -34,7 +36,7 @@ jobs:
       - name: Install postgres client
         run: sudo apt-get update && sudo apt-get install -y postgresql-client
 
-      - name: Wait for test database
+      - name: Wait for database
         run: |
           until pg_isready -h localhost -p 8400 -U scanner_user_test -d scanner_db_test; do
             echo "Waiting for postgres..."
@@ -43,21 +45,11 @@ jobs:
         env:
           PGPASSWORD: scanner_pass_test
 
-      - name: Create test schema
+      - name: Load database schema
         run: |
-          psql "postgresql://scanner_user_test:scanner_pass_test@localhost:8400/scanner_db_test?sslmode=disable" <<'SQL'
-          CREATE TABLE ip_scanned (
-            id          SERIAL NOT NULL PRIMARY KEY,
-            ip          VARCHAR(15) NOT NULL,
-            port        TEXT NOT NULL,
-            protocol    TEXT NOT NULL,
-            errors      BOOLEAN NOT NULL,
-            payload     BYTEA,
-            scanned_at  TIMESTAMP(0) NOT NULL
-          );
-          SQL
+          psql "postgresql://scanner_user_test:scanner_pass_test@localhost:8400/scanner_db_test?sslmode=disable" -f ./src/db_schema/ip_scanned.sql
 
-      - name: Run unit tests
+      - name: Run tests
         working-directory: ./src
         env:
           TEST_DATABASE_USER: scanner_user_test
