@@ -1,0 +1,41 @@
+name: Discord Logs
+
+on:
+  push:
+
+  pull_request:
+    types: [opened]
+
+  workflow_run:
+    workflows: ["Run Unit Tests"]
+    types:
+      - completed
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Send message to Discord
+        uses: Ilshidur/action-discord@master
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+        with:
+          args: |
+            ```
+            ${{ github.event_name == 'push' && format('🫸 Push to branch {0}', github.ref_name) || '' }}
+            ${{ github.event_name == 'pull_request' && '🟡 New Pull Request opened!' || '' }}
+            ${{ github.event_name == 'workflow_run' && (
+                github.event.workflow_run.conclusion == 'success' && '🟢 Tests passed!' ||
+                github.event.workflow_run.conclusion == 'failure' && '🔴 Tests failed!' ||
+                '⚪ Unknown test status'
+            ) || '' }}
+
+            📚 Repository: ${{ github.repository }}
+            👤 Author: ${{ github.actor }}
+            🌿 Branch: ${{ github.ref_name }}
+
+            💬 Commit:${{ github.event.head_commit.message }}
+            ```
+
+            🔗 https://github.com/${{ github.repository }}/commit/${{ github.sha }}
