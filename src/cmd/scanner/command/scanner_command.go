@@ -18,10 +18,22 @@ type ScanRequest struct {
 func Command() *cli.Command {
 	cmd := &cli.Command{
 		Name:  "scanner",
-		Usage: "Scan an IP range with HTTP or HTTPS protocols on the desired ports",
+		Usage: "Use it to scan something",
+		Description: "Scan an IP range with intended protocols on the desired ports",
+		Flags: []cli.Flag{
+			&cli.StringFlag{Name: "PROTOCOL:PORT", Usage: "ex: https:443-444 	-> Scans port 443 AND 444 with https protocol"},
+			&cli.StringFlag{Name: "IPRANGE", Usage: "ex: 195.100.100.100/24 	->  Scans all Ips on the given range"},
+		},
 		Action: func(ctx context.Context, cmd *cli.Command) error {
 			firstArg := cmd.Args().Get(0)  //Gets the first argument of the command
 			network := cmd.Args().Get(1) //Gets the second argument of the command
+
+			//Verifica se falta algum dos argumentos
+		
+			if network == "" || firstArg == "" {
+				return fmt.Errorf("Protocol:Port should always precede the Ip Range! ex: http:90 195.100.100.100/24")
+			}
+
 			portset := []string{}
 			ctx = context.Background()
 			db, _ := scanner.ConnectToDB(fmt.Sprintf("postgres://%s:%s@%s/%s?%s", settings.DATABASE_USER, settings.DATABASE_PASS, settings.DATABASE_HOST, settings.DATABASE_NAME, settings.DATABASE_SSL))
