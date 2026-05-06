@@ -1,0 +1,61 @@
+name: Run Unit Tests
+
+on:
+  push:
+    branches: 
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres-test:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_DB: scanner_db_test
+          POSTGRES_USER: scanner_user_test
+          POSTGRES_PASSWORD: scanner_pass_test
+        ports:
+          - 8400:5432
+        options: >-
+          --health-cmd="pg_isready -U scanner_user_test -d scanner_db_test"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v4
+        with:
+          go-version: '1.26'
+
+      - name: Install postgres client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+
+      - name: Wait for database
+        run: |
+          until pg_isready -h localhost -p 8400 -U scanner_user_test -d scanner_db_test; do
+            echo "Waiting for postgres..."
+            sleep 2
+          done
+        env:
+          PGPASSWORD: scanner_pass_test
+
+      - name: Load database schema
+        run: |
+          psql "postgresql://scanner_user_test:scanner_pass_test@localhost:8400/scanner_db_test?sslmode=disable" -f ./src/db_schema/ip_scanned.sql
+
+      - name: Run tests
+        working-directory: ./src
+        env:
+          TEST_DATABASE_USER: scanner_user_test
+          TEST_DATABASE_PASS: scanner_pass_test
+          TEST_DATABASE_HOST: localhost:8400
+          TEST_DATABASE_NAME: scanner_db_test
+          TEST_DATABASE_SSL: sslmode=disable
+        run: |
+          go test -v ./test/...
