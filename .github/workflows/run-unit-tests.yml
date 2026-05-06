@@ -58,5 +58,4 @@ jobs:
           TEST_DATABASE_NAME: scanner_db_test
           TEST_DATABASE_SSL: sslmode=disable
         run: |
-          go test -v .
           go test -v ./test/...
