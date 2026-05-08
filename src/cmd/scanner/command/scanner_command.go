@@ -15,15 +15,36 @@ type ScanRequest struct {
 	Ports []string
 }
 
+const UsageText = 
+`
+# PROTOCOL_PORT should look something like: 
+	- One protocol 
+		with one port 			-> http:80
+		or multiple ports			-> http:80-90 (scans port 80 AND 90)
+
+	- Multiple protocols 		-> http:80,https:443-444
+	   also with one or multiple ports
+
+# IPRANGE should be an IP Range like: 
+	125.120.120.120/24
+
+# Example of a scan on 125.120.120.120/30 using both http and https protocols
+with ports 80 and 81 for http and port 443 for https
+
+./scanner http:80-81,https:443 125.120.120.120/30
+`
+
 func Command() *cli.Command {
 	cmd := &cli.Command{
 		Name:  "scanner",
-		Usage: "Use it to scan something",
 		Description: "Scan an IP range with intended protocols on the desired ports",
 		Flags: []cli.Flag{
-			&cli.StringFlag{Name: "PROTOCOL:PORT", Usage: "ex: https:443-444 	-> Scans port 443 AND 444 with https protocol"},
-			&cli.StringFlag{Name: "IPRANGE", Usage: "ex: 195.100.100.100/24 	->  Scans all Ips on the given range"},
+			// &cli.StringFlag{Name: "PROTOCOL:PORT", Usage: "ex: https:443-444 	-> Scans port 443 AND 444 with https protocol"},
+			// &cli.StringFlag{Name: "IPRANGE", Usage: "ex: 195.100.100.100/24 	->  Scans all Ips on the given range"},
+			&cli.StringFlag{Name: "help", Usage: "--help"},
 		},
+		ArgsUsage:   "PROTOCOL_PORT IPRANGE",
+		Usage:       UsageText,
 		Action: func(ctx context.Context, cmd *cli.Command) error {
 			firstArg := cmd.Args().Get(0)  //Gets the first argument of the command
 			network := cmd.Args().Get(1) //Gets the second argument of the command
