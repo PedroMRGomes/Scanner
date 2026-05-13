@@ -1,13 +1,14 @@
 services:
   scanner:
     container_name: scanner
-    image: golang:1.26-alpine3.23
+    build:
+      context: .
+      dockerfile: Dockerfile
     working_dir: /app
     volumes:
       - ./src:/app
     depends_on:
       - postgres
-    entrypoint: ["go", "run", "cmd/scanner/main.go"]
 
   postgres:
     container_name: scanner-postgres
