@@ -14,6 +14,7 @@ type MockScanSuite struct {
 
 	ip			string
 	port		string
+	payload 	[]byte
 	protocol	string
 }
 
@@ -48,6 +49,15 @@ func (ds *MockScanSuite) TestMakeMockPort() {
 	ds.Require().NoError(err)
 	ds.Assert().GreaterOrEqual(n, 1)
 	ds.Assert().LessOrEqual(n, 65536)
+}
+
+func (ds *MockScanSuite) TestMakeMockPayload() {
+	m := new(mock.MockScan)
+
+	payload := m.MakeMockPayload()
+
+	ds.Require().IsType(ds.payload, payload)
+	ds.Require().Equal(ds.payload, []byte("Hello I'm a Payload"))
 }
 
 func (ds *MockScanSuite) TestChooseRandomProtocol() {

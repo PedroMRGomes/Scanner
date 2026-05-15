@@ -21,7 +21,7 @@ func main() {
 
 	t := time.Now()
 
-	sc := scanner.ScanJSON{IP: "13.13.13.10", PORT: "8080", PROTOCOL: "HTTP", SCANNED_AT: t}
+	sc := scanner.ScanJSON{IP: "1.1.1.10", PORT: "8080", PROTOCOL: "HTTP", PAYLOAD: []byte("a payload vem aqui"), SCANNED_AT: t}
 
 	err = scanner.SaveScan(db, ctx, sc, true)
 	if err != nil {
@@ -30,7 +30,7 @@ func main() {
 
 	var scans []scanner.ScanJSON
 
-	scans, err = scanner.GetScanByIp(db, ctx, "13.13.13.10")
+	scans, err = scanner.GetScanByIp(db, ctx, "1.1.1.10")
 
 	fmt.Println(scans)
 }

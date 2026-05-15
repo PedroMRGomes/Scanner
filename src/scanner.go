@@ -135,6 +135,7 @@ func ScanTarget(
 		IP:         ip,
 		PORT:       port,
 		PROTOCOL:   protocol,
+		PAYLOAD: 	[]byte(payload),
 		SCANNED_AT: time.Now(),
 	}
 

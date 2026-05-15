@@ -46,8 +46,8 @@ func (ds *DatabaseSuite) SetupTest() {
 
 	m := &mock.MockScan{}
 
-	ds.scan1 = m.GenMockScanJSON()
-	ds.scan2 = m.GenMockScanJSON()
+	ds.scan1 = m.GenMockScanJSON(true)
+	ds.scan2 = m.GenMockScanJSON(false)
 
 	tx, err := ds.db.BeginTx(ds.ctx, &sql.TxOptions{})
 	ds.Require().NoError(err)
@@ -108,6 +108,7 @@ func (ds *DatabaseSuite) TestSaveScan() {
 			IP:         scans[i].Ip,
 			PORT:       scans[i].Port,
 			PROTOCOL:   scans[i].Protocol,
+			PAYLOAD: 	scans[i].Payload,
 			SCANNED_AT: scans[i].Scanned_at,
 		})
 	}
@@ -118,7 +119,7 @@ func (ds *DatabaseSuite) TestSaveScan() {
 	//Testa SCAN1
 	ds.Assert().Equal(scan[0], *ds.scan1) //Testa para verificar que o estamos a testar é de facto o scan1 (mock)
 
-	ds.Assert().Equal([]byte{0x0, 0x43}, scans[secondLastIndex].Payload) //Testa o payload correto para serving == true
+	ds.Assert().Equal([]byte("Hello I'm a Payload"), scans[secondLastIndex].Payload) //Testa o payload correto para serving == true
 
 	ds.Assert().Equal(false, scans[secondLastIndex].Errors) //Testa para ver se errors é inserido corretamente -> !serving
 
