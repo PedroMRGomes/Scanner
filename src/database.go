@@ -15,6 +15,7 @@ type ScanJSON struct {
 	IP         string    `json:"Ip"`
 	PORT       string    `json:"Port"`
 	PROTOCOL   string    `json:"Protocol"`
+	PAYLOAD    []byte	 `json:"Payload"`
 	SCANNED_AT time.Time `json:"Scanned_at"`
 }
 
@@ -95,6 +96,7 @@ func GetScanByIp(database *bun.DB, ctx context.Context, wantedIp string) ([]Scan
 			IP:         scansTemp[i].Ip,
 			PORT:       scansTemp[i].Port,
 			PROTOCOL:   scansTemp[i].Protocol,
+			PAYLOAD:    scansTemp[i].Payload,
 			SCANNED_AT: scansTemp[i].Scanned_at,
 		})
 	}
@@ -114,7 +116,7 @@ func saveIpScanned(database bun.IDB, ctx context.Context, sc ScanJSON, serving b
 			Port:       sc.PORT,
 			Protocol:   sc.PROTOCOL,
 			Errors:     !serving, //Error é sempre inverso ao serving
-			Payload:    append(make([]byte, 1), 0x43),
+			Payload:    sc.PAYLOAD,
 			Scanned_at: sc.SCANNED_AT,
 		}
 
