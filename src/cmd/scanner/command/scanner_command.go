@@ -38,11 +38,6 @@ func Command() *cli.Command {
 	cmd := &cli.Command{
 		Name:  "scanner",
 		Description: "Scan an IP range with intended protocols on the desired ports",
-		Flags: []cli.Flag{
-			// &cli.StringFlag{Name: "PROTOCOL:PORT", Usage: "ex: https:443-444 	-> Scans port 443 AND 444 with https protocol"},
-			// &cli.StringFlag{Name: "IPRANGE", Usage: "ex: 195.100.100.100/24 	->  Scans all Ips on the given range"},
-			&cli.StringFlag{Name: "help", Usage: "--help"},
-		},
 		ArgsUsage:   "PROTOCOL_PORT IPRANGE",
 		Usage:       UsageText,
 		Action: func(ctx context.Context, cmd *cli.Command) error {
