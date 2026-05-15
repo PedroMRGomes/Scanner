@@ -14,13 +14,26 @@ type MockScan struct {
 }
 
 //Esta função, juntamente com as definidas abaixo irá retornar o Mock Scan utiulizado nos testes
-func (m *MockScan) GenMockScanJSON() *scanner.ScanJSON {
+func (m *MockScan) GenMockScanJSON(serving bool) *scanner.ScanJSON {
 
-	scan := &scanner.ScanJSON {
-		IP: m.MakeMockIP(),
-		PORT: m.MakeMockPort(),
-		PROTOCOL: m.ChooseRandomProtocol(),
-		SCANNED_AT: time.Now().UTC().Round(time.Second),
+	scan := &scanner.ScanJSON{}
+
+	if serving == true {
+		scan = &scanner.ScanJSON {
+			IP: m.MakeMockIP(),
+			PORT: m.MakeMockPort(),
+			PROTOCOL: m.ChooseRandomProtocol(),
+			PAYLOAD: m.MakeMockPayload(),
+			SCANNED_AT: time.Now().UTC().Round(time.Second),
+		}
+	} else {
+		scan = &scanner.ScanJSON {
+			IP: m.MakeMockIP(),
+			PORT: m.MakeMockPort(),
+			PROTOCOL: m.ChooseRandomProtocol(),
+			PAYLOAD: nil,
+			SCANNED_AT: time.Now().UTC().Round(time.Second),
+		}
 	}
 
 	return scan
@@ -53,6 +66,15 @@ func (m *MockScan) MakeMockPort() string {
 	}
 
 	return fmt.Sprintf("%d", port)
+}
+
+/*
+Esta função devolve uma Mock Payload
+*/
+func (m *MockScan) MakeMockPayload() []byte {
+	payloadString := "Hello I'm a Payload"
+
+	return []byte(payloadString)
 }
 
 /*
