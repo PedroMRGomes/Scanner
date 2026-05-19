@@ -29,3 +29,25 @@ To avoid typing this everytime we want to run the program we'll build the binary
 3. If all goess well you should now have a binary file named `main` on the /cmd/scanner/ directory
 
     To execute it simply type `./main` and watch magic happen
+
+## Acessing the PostgreSQL Database through Docker
+
+Sometimes it´s usefull to acess directly the Database so we can view Data on our Schema to do that we:
+
+1. Make sure the container is **up**
+
+2. When the `postgres` container is up, type:
+
+    `docker exec -it scanner-postgres psql scanner_db -U scanner_user`
+
+3. You can now interact with the Database directly
+    To quit type `\q`
+
+## Running the scanner command with Docker
+
+We can also execute our command using Docker containers.
+
+1. Inside the Scanner directory we run:
+
+    `docker compose run scanner $ARGUMENTS`
+
