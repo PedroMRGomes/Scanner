@@ -9,6 +9,11 @@ services:
       - ./src:/app
     depends_on:
       - postgres
+    environment:
+      - DATABASE_HOST=postgres:5432
+
+      - TEST_DATABASE_HOST=postgres-test:5432
+
 
   postgres:
     container_name: scanner-postgres
