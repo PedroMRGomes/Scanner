@@ -49,5 +49,5 @@ We can also execute our command using Docker containers.
 
 1. Inside the Scanner directory we run:
 
-    `docker compose run scanner $ARGUMENTS`
+    `docker compose run --rm scanner $ARGUMENTS`
 
